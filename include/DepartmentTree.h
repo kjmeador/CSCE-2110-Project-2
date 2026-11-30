@@ -6,6 +6,7 @@
 
 #include <string>
 #include <vector>
+#include <queue>
 using namespace std;
 
 class DepartmentTree {
@@ -30,8 +31,20 @@ private:
     // Performs preorder traversal.
     void preorderTraversal(Department* department) const;
 
+    // Performs postorder traversal.
+    void postorderTraversal(Department* department) const;
+
     // Frees dynamically allocated nodes.
     void deleteTree(Department* department);
+
+    // Counts all departments.
+    int countDepartments(Department* department) const;
+
+    // Counts leaf departments.
+    int countLeaves(Department* department) const;
+
+    // Calculates tree height.
+    int calculateHeight(Department* department) const;
 
 public:
     DepartmentTree();
@@ -51,6 +64,15 @@ public:
 
     // Displays preorder traversal.
     void preorderTraversal() const;
+
+    // Displays postorder traversal.
+    void postorderTraversal() const;
+
+    // Displays level-order traversal.
+    void levelOrderTraversal() const;
+
+    // Displays department statistics.
+    void displayStatistics() const;
 };
 
 #endif
