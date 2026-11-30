@@ -1,79 +1,70 @@
-CAMPUS RESOURCE EXPLORATION SYSTEM
-DESIGN DOCUMENT - MILESTONE 1
+# CAMPUS RESOURCE EXPLORATION SYSTEM
+## DESIGN DOCUMENT – FINAL
 
-1. HASH TABLE
+### 1. HASH TABLE
 
-The facility database uses a custom hash table to store and retrieve
-facilities using their unique facility IDs.
+The facility database uses a custom hash table to store and retrieve facilities using their unique facility IDs.
 
-The hash function processes each character of the uppercase facility ID
-using the following formula:
+The hash function processes each character of the normalized uppercase facility ID using the following formula:
 
-hash = (hash * 31 + character) % capacity
+`hash = (hash * 31 + character) % capacity`
 
 The initial capacity is 11.
 
-Collision handling uses separate chaining. Each hash table index stores
-a vector of facilities. When multiple facility IDs produce the same
-index, they are stored in the same bucket.
+Collision handling uses separate chaining. Each hash table index stores a vector of facilities. When multiple facility IDs produce the same index, they are stored in the same bucket.
 
-A collision is counted when a new facility is inserted into a bucket
-that already contains at least one facility. Duplicate IDs are rejected
-and are not inserted.
+A collision is counted when a new accepted facility is inserted into a bucket that already contains at least one facility. Duplicate IDs are rejected and are not inserted or counted as collisions.
 
-Separate chaining allows the table to store multiple entries in the
-same bucket without imposing a fixed maximum number of entries.
+Separate chaining allows the table to store multiple entries in the same bucket without imposing a fixed maximum number of entries.
 
-2. CAMPUS GRAPH
+The hash table supports facility insertion, ID searching, and tracking the number of entries, capacity, and collisions.
 
-The campus graph represents buildings as vertices and connections
-between buildings as undirected edges.
+### 2. FACILITY DATABASE
 
-The graph uses an adjacency list. Each building stores its name and a
-vector containing the indexes of its neighboring buildings.
+The facility database manages facility records loaded from an input file.
 
-An adjacency list was selected because it efficiently stores the
-connections between buildings without requiring a full matrix.
+Each facility contains an ID, name, building, and category. Facility IDs are validated using the F followed by three digits format. Duplicate IDs are rejected.
 
-Breadth-First Search (BFS) uses a queue and a visited array to explore
-reachable buildings. Buildings are marked visited when they are added
-to the queue, preventing repeated visits.
+The database verifies that each facility's building exists in the campus graph before accepting the facility record.
 
-The program also displays graph statistics, including the number of
-buildings, total connections, and the degree of each building.
+Facilities are stored in a vector to preserve their loading order and in the custom hash table for ID-based searching.
 
-3. DEPARTMENT TREE
+The database supports displaying all facilities, searching by ID, searching by name, and searching by category. Name and category searches are case-insensitive.
+
+The facility category report groups facilities by category, displays the number of facilities in each category, and calculates the percentage of the total facilities represented by each category.
+
+### 3. CAMPUS GRAPH
+
+The campus graph represents buildings as vertices and connections between buildings as undirected edges.
+
+The graph uses an adjacency list. Each building stores its name and a vector containing the indexes of its neighboring buildings.
+
+An adjacency list was selected because it efficiently stores connections between buildings without requiring a full matrix.
+
+Breadth-First Search (BFS) uses a queue and a visited array to explore reachable buildings. Buildings are marked visited when they are added to the queue, preventing repeated visits.
+
+BFS is also used to determine the shortest path between two buildings in an unweighted graph. A parent array tracks the previous building visited so that the shortest path can be reconstructed.
+
+The program displays graph statistics, including the number of buildings, total connections, and building degrees.
+
+The connectivity report identifies buildings with the highest degree, isolated buildings, and the number of connected components in the campus graph.
+
+### 4. DEPARTMENT TREE
 
 The department hierarchy uses a general tree structure.
 
-Each department stores its name, a pointer to its parent, and a vector
-of pointers to its children.
+Each department stores its name, a pointer to its parent, and a vector of pointers to its children.
 
-The university is the root department. New departments must reference
-an existing parent department.
+The university is represented by the root department. New departments must reference an existing parent department. Duplicate department names are rejected.
 
-The tree supports department insertion, searching, hierarchy display,
-and preorder traversal.
+The tree supports department insertion, searching, hierarchy display, preorder traversal, postorder traversal, and level-order traversal.
 
-4. PROGRAM ORGANIZATION
+Department searching provides information about the department, including its parent and direct children.
 
-Facility:
-Stores facility information and provides access through getter functions.
+The department statistics feature calculates the total number of departments, number of leaf departments, and tree height. Tree height is measured in edges, with the root having a height of zero.
 
-HashTable:
-Implements the custom hash table, insertion, searching, and collision
-tracking.
+### 5. PROGRAM ORGANIZATION
 
-FacilityDatabase:
-Loads facility records, validates facility IDs, checks building names,
-and manages facility information.
+**Facility:**
 
-CampusGraph:
-Loads buildings and connections, displays graph information, and
-performs BFS.
-
-DepartmentTree:
-Loads and manages the department hierarchy and performs tree traversal.
-
-Main:
-Loads the input files, displays the menu, and handles user interaction.
+Stores facility information, including
