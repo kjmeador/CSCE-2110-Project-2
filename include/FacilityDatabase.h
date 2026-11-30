@@ -23,6 +23,10 @@ public:
 
     void displayFacilities() const;
     void searchFacility(string id) const;
+    void searchByName(string name) const;
+    void searchByCategory(string category) const;
+
+    void displayCategoryReport() const;
 
     int getCapacity() const;
     int getEntries() const;
