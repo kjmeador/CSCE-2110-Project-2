@@ -62,9 +62,8 @@ Project2/
         (testing input files)
 
     README.md
-    CONTRIBUTIONS.md
-    DESIGN.md
-    TEST_RESULTS.md
+    CONTRIBUTIONS.txt
+    design_document.txt
     .gitignore
 
 ### COMPILATION
