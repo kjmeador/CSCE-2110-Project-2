@@ -3,6 +3,7 @@
 
 #include "Facility.h"
 #include <vector>
+#include <string>
 using namespace std;
 
 class HashTable {
@@ -13,13 +14,13 @@ private:
     int entries; // Number of entries in the hashtable
     int collisions; // Number of collisions in the hashtable
 
-    string normalizeID(string id) const; // Normalize the ID by converting it to lowercase and removing whitespace
+    string normalizeID(string id) const; // Normalize ID to uppercase
     int hashFunction(string id) const; // Hash function to compute the index for a given ID
 
 public:
     HashTable();
 
-    bool insert(Facility facility); // Insert a Facility object into the 
+    bool insert(Facility facility); // Insert a Facility object into the hashtable
     const Facility* search(string id) const; // Search for a Facility object by its ID
 
     int getCapacity() const; // Get the current capacity of the hashtable
