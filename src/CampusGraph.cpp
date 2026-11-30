@@ -5,35 +5,38 @@
 #include <queue>
 using namespace std;
 
+// Normalize building names by trimming whitespace and converting to lowercase.
 string CampusGraph::normalizeName(string name) const {
-    size_t start = name.find_first_not_of(" \t\r\n\f\v"); // Find the first non-whitespace character
+    size_t start = name.find_first_not_of(" \t\r\n\f\v");
 
     if (start == string::npos) {
-        return ""; // Return an empty string if the name is all whitespace
+        return "";
     }
 
-    size_t end = name.find_last_not_of(" \t\r\n\f\v"); // Find the last non-whitespace character
-    name = name.substr(start, end - start + 1); // Extract the substring without leading/trailing whitespace
+    size_t end = name.find_last_not_of(" \t\r\n\f\v");
+    name = name.substr(start, end - start + 1);
 
-    for (int i = 0; i < name.length(); i++) {
+    for (size_t i = 0; i < name.length(); i++) {
         name[i] = tolower(static_cast<unsigned char>(name[i]));
     }
 
-    return name; // Return the normalized name
+    return name;
 }
 
+// Finds a building by its normalized name.
 int CampusGraph::findBuilding(string name) const {
-    string normalizedName = normalizeName(name); // Normalize the building name
+    string normalizedName = normalizeName(name);
 
-    for (int i = 0; i < buildings.size(); i++) {
+    for (size_t i = 0; i < buildings.size(); i++) {
         if (normalizeName(buildings[i].name) == normalizedName) {
-            return i; // Return the index of the building if found
+            return i;
         }
     }
 
-    return -1; // Return -1 if the building is not found
+    return -1;
 }
 
+// Loads buildings from a file.
 void CampusGraph::loadBuildings(string filename) {
     ifstream file(filename);
 
@@ -52,38 +55,43 @@ void CampusGraph::loadBuildings(string filename) {
     while (getline(file, line)) {
         lineNumber++;
 
-        size_t start = line.find_first_not_of(" \t\r\n\f\v"); // Find the first non-whitespace character
+        size_t start = line.find_first_not_of(" \t\r\n\f\v");
 
         if (start == string::npos || line[start] == '#') {
-            continue; // Skip empty lines and comments
+            continue;
         }
 
-        size_t end = line.find_last_not_of(" \t\r\n\f\v"); // Find the last non-whitespace character
-        string name = line.substr(start, end - start + 1); // Extract the building name without leading/trailing whitespace
+        size_t end = line.find_last_not_of(" \t\r\n\f\v");
+        string name = line.substr(start, end - start + 1);
 
-        if(name.find('|') != string::npos) {
-            cout << "Warning: " << filename << ", line " << lineNumber << ": Wrong field count." << endl;
+        if (name.find('|') != string::npos) {
+            cout << "Warning: " << filename << ", line "
+                 << lineNumber << ": Wrong field count." << endl;
             rejected++;
-            continue; // Skip buildings with wrong field count
+            continue;
         }
 
         if (findBuilding(name) != -1) {
-            cout << "Warning: " << filename << ", line " << lineNumber << ": Duplicate building name." << endl;
+            cout << "Warning: " << filename << ", line "
+                 << lineNumber << ": Duplicate building name." << endl;
             rejected++;
-            continue; // Skip duplicate buildings
+            continue;
         }
-    
+
         Building newBuilding;
         newBuilding.name = name;
-        buildings.push_back(newBuilding); // Add the new building to the graph
+        buildings.push_back(newBuilding);
+
         accepted++;
     }
 
-    cout << filename << ": " << accepted << " accepted, " << rejected << " rejected" << endl;
+    cout << filename << ": " << accepted
+         << " accepted, " << rejected << " rejected" << endl;
 
     file.close();
 }
 
+// Loads undirected connections between buildings from a file.
 void CampusGraph::loadConnections(string filename) {
     ifstream file(filename);
 
@@ -102,7 +110,7 @@ void CampusGraph::loadConnections(string filename) {
     while (getline(file, line)) {
         lineNumber++;
 
-        size_t start = line.find_first_not_of(" \t\r\n");
+        size_t start = line.find_first_not_of(" \t\r\n\f\v");
 
         // Ignore blank lines and comments.
         if (start == string::npos || line[start] == '#') {
@@ -119,27 +127,25 @@ void CampusGraph::loadConnections(string filename) {
             continue;
         }
 
+        // Extract and trim both building names.
         string buildingA = line.substr(0, separator);
         string buildingB = line.substr(separator + 1);
 
-        buildingA = buildingA.substr(
-            buildingA.find_first_not_of(" \t\r\n"),
-            buildingA.find_last_not_of(" \t\r\n") -
-            buildingA.find_first_not_of(" \t\r\n") + 1
-        );
+        size_t startA = buildingA.find_first_not_of(" \t\r\n\f\v");
+        size_t endA = buildingA.find_last_not_of(" \t\r\n\f\v");
 
-        buildingB = buildingB.substr(
-            buildingB.find_first_not_of(" \t\r\n"),
-            buildingB.find_last_not_of(" \t\r\n") -
-            buildingB.find_first_not_of(" \t\r\n") + 1
-        );
+        size_t startB = buildingB.find_first_not_of(" \t\r\n\f\v");
+        size_t endB = buildingB.find_last_not_of(" \t\r\n\f\v");
 
-        if (buildingA.empty() || buildingB.empty()) {
+        if (startA == string::npos || startB == string::npos) {
             cout << "Warning: " << filename << " line "
                  << lineNumber << ": Empty building name." << endl;
             rejected++;
             continue;
         }
+
+        buildingA = buildingA.substr(startA, endA - startA + 1);
+        buildingB = buildingB.substr(startB, endB - startB + 1);
 
         int indexA = findBuilding(buildingA);
         int indexB = findBuilding(buildingB);
@@ -160,7 +166,7 @@ void CampusGraph::loadConnections(string filename) {
 
         bool duplicate = false;
 
-        for (int i = 0; i < buildings[indexA].neighbors.size(); i++) {
+        for (size_t i = 0; i < buildings[indexA].neighbors.size(); i++) {
             if (buildings[indexA].neighbors[i] == indexB) {
                 duplicate = true;
                 break;
@@ -181,8 +187,8 @@ void CampusGraph::loadConnections(string filename) {
         accepted++;
     }
 
-    cout << filename << ": " << accepted << " accepted, "
-         << rejected << " rejected." << endl;
+    cout << filename << ": " << accepted
+         << " accepted, " << rejected << " rejected." << endl;
 
     file.close();
 }
@@ -196,14 +202,14 @@ void CampusGraph::displayGraph() const {
 
     cout << "\nCampus Graph\n";
 
-    for (int i = 0; i < buildings.size(); i++) {
+    for (size_t i = 0; i < buildings.size(); i++) {
         cout << buildings[i].name << ": ";
 
         if (buildings[i].neighbors.empty()) {
             cout << "(no connections)";
         }
         else {
-            for (int j = 0; j < buildings[i].neighbors.size(); j++) {
+            for (size_t j = 0; j < buildings[i].neighbors.size(); j++) {
                 cout << buildings[buildings[i].neighbors[j]].name;
 
                 if (j < buildings[i].neighbors.size() - 1) {
@@ -225,7 +231,7 @@ void CampusGraph::displayStats() const {
 
     int totalConnections = 0;
 
-    for (int i = 0; i < buildings.size(); i++) {
+    for (size_t i = 0; i < buildings.size(); i++) {
         totalConnections += buildings[i].neighbors.size();
     }
 
@@ -235,7 +241,7 @@ void CampusGraph::displayStats() const {
     cout << "Total buildings: " << buildings.size() << endl;
     cout << "Total connections: " << totalConnections << endl;
 
-    for (int i = 0; i < buildings.size(); i++) {
+    for (size_t i = 0; i < buildings.size(); i++) {
         cout << buildings[i].name << " - Degree: "
              << buildings[i].neighbors.size() << endl;
     }
@@ -275,7 +281,7 @@ void CampusGraph::findReachable(string startName) const {
         reachableCount++;
 
         // Visit each unvisited neighbor.
-        for (int i = 0; i < buildings[current].neighbors.size(); i++) {
+        for (size_t i = 0; i < buildings[current].neighbors.size(); i++) {
             int neighbor = buildings[current].neighbors[i];
 
             if (!visited[neighbor]) {
@@ -288,6 +294,180 @@ void CampusGraph::findReachable(string startName) const {
 
     cout << "\nTotal reachable buildings: "
          << reachableCount << " out of " << buildings.size() << endl;
+}
+
+// Finds the shortest path between two buildings using BFS.
+void CampusGraph::findShortestPath(
+    string startName, string destinationName) const {
+
+    int startIndex = findBuilding(startName);
+    int destinationIndex = findBuilding(destinationName);
+
+    if (startIndex == -1 || destinationIndex == -1) {
+        cout << "Error: Building not found." << endl;
+        return;
+    }
+
+    if (startIndex == destinationIndex) {
+        cout << "\nShortest path:\n";
+        cout << buildings[startIndex].name << endl;
+        cout << "Connections: 0" << endl;
+        return;
+    }
+
+    vector<bool> visited(buildings.size(), false);
+    vector<int> parent(buildings.size(), -1);
+    queue<int> q;
+
+    visited[startIndex] = true;
+    q.push(startIndex);
+
+    // Perform BFS until the destination is found.
+    while (!q.empty()) {
+        int current = q.front();
+        q.pop();
+
+        for (size_t i = 0; i < buildings[current].neighbors.size(); i++) {
+            int neighbor = buildings[current].neighbors[i];
+
+            if (!visited[neighbor]) {
+                visited[neighbor] = true;
+                parent[neighbor] = current;
+                q.push(neighbor);
+
+                if (neighbor == destinationIndex) {
+                    break;
+                }
+            }
+        }
+
+        if (visited[destinationIndex]) {
+            break;
+        }
+    }
+
+    if (!visited[destinationIndex]) {
+        cout << "No path exists between "
+             << buildings[startIndex].name << " and "
+             << buildings[destinationIndex].name << "." << endl;
+        return;
+    }
+
+    // Reconstruct the path using the parent array.
+    vector<int> path;
+    int current = destinationIndex;
+
+    while (current != -1) {
+        path.push_back(current);
+        current = parent[current];
+    }
+
+    // Reverse the path so it begins at the start building.
+    cout << "\nShortest path:\n";
+
+    for (int i = path.size() - 1; i >= 0; i--) {
+        cout << buildings[path[i]].name << endl;
+    }
+
+    cout << "Connections: " << path.size() - 1 << endl;
+}
+
+// Displays graph connectivity information.
+void CampusGraph::displayConnectivityReport() const {
+    if (buildings.empty()) {
+        cout << "No buildings available." << endl;
+        return;
+    }
+
+    int totalConnections = 0;
+    int highestDegree = 0;
+
+    // Calculate total connections and highest degree.
+    for (size_t i = 0; i < buildings.size(); i++) {
+        totalConnections += buildings[i].neighbors.size();
+
+        if (buildings[i].neighbors.size() > highestDegree) {
+            highestDegree = buildings[i].neighbors.size();
+        }
+    }
+
+    totalConnections /= 2;
+
+    // Identify buildings with the highest degree.
+    cout << "\nGraph Connectivity Report\n";
+    cout << "Total buildings: " << buildings.size() << endl;
+    cout << "Total connections: " << totalConnections << endl;
+
+    cout << "Highest degree (" << highestDegree << "): ";
+
+    bool first = true;
+
+    for (size_t i = 0; i < buildings.size(); i++) {
+        if (buildings[i].neighbors.size() == highestDegree) {
+            if (!first) {
+                cout << ", ";
+            }
+
+            cout << buildings[i].name;
+            first = false;
+        }
+    }
+
+    cout << endl;
+
+    // Identify isolated buildings.
+    cout << "Isolated buildings: ";
+
+    bool foundIsolated = false;
+
+    for (size_t i = 0; i < buildings.size(); i++) {
+        if (buildings[i].neighbors.empty()) {
+            if (foundIsolated) {
+                cout << ", ";
+            }
+
+            cout << buildings[i].name;
+            foundIsolated = true;
+        }
+    }
+
+    if (!foundIsolated) {
+        cout << "None";
+    }
+
+    cout << endl;
+
+    // Count connected components using BFS.
+    vector<bool> visited(buildings.size(), false);
+    int components = 0;
+
+    for (size_t i = 0; i < buildings.size(); i++) {
+        if (!visited[i]) {
+            components++;
+
+            queue<int> q;
+            visited[i] = true;
+            q.push(i);
+
+            while (!q.empty()) {
+                int current = q.front();
+                q.pop();
+
+                for (size_t j = 0;
+                     j < buildings[current].neighbors.size(); j++) {
+
+                    int neighbor = buildings[current].neighbors[j];
+
+                    if (!visited[neighbor]) {
+                        visited[neighbor] = true;
+                        q.push(neighbor);
+                    }
+                }
+            }
+        }
+    }
+
+    cout << "Connected components: " << components << endl;
 }
 
 // Checks whether a building exists and returns its original name.
